@@ -14,6 +14,12 @@ import {
   device,
 } from "./vault";
 import { questions } from "./questions";
+import {
+  appendSpeech,
+  draftLimit,
+  keyboardHint,
+  useDictation,
+} from "./dictation";
 const key = "shaojuhua.v1",
   binding = key + ".device";
 const tabs = [
@@ -352,6 +358,13 @@ function Notebook({
   const notes = book.notes.filter(
     (n) => n.person === person && (tab === 4 || n.section === section),
   );
+  const voice = useDictation(JSON.stringify([person, tab]), (text) =>
+    edit((current) => ({
+      ...current,
+      [slot]: appendSpeech(current[slot] ?? "", text),
+    })),
+  );
+  const listening = voice.phase !== "idle";
   useEffect(() => {
     if (!dirty || demo) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -373,6 +386,7 @@ function Notebook({
     return v;
   };
   function transfer(load: boolean) {
+    if (load) voice.cancel();
     const secret = take("backup");
     if (secret.trim().length < 12)
       return say("请填写至少 12 个字符的备份口令。");
@@ -470,7 +484,7 @@ function Notebook({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!value.trim()) return;
+                if (listening || !value.trim()) return;
                 const current = { ...draft, [slot]: "" };
                 save(
                   {
@@ -498,7 +512,7 @@ function Notebook({
                 {tabs[section]}
                 <textarea
                   aria-label="记录"
-                  maxLength={10000}
+                  maxLength={draftLimit}
                   placeholder={
                     [
                       "",
@@ -508,17 +522,54 @@ function Notebook({
                     ][section]
                   }
                   value={value}
-                  onChange={(e) => edit({ ...draft, [slot]: e.target.value })}
+                  onChange={(e) => {
+                    const text = e.target.value;
+                    edit((current) => ({ ...current, [slot]: text }));
+                  }}
                 />
               </label>
+              <div className="dictation">
+                {voice.supported ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={voice.toggle}
+                      aria-describedby="voice-hint"
+                      aria-disabled={voice.phase === "ending"}
+                      disabled={!listening && value.length >= draftLimit - 1}
+                    >
+                      {voice.phase === "idle"
+                        ? "点击说话"
+                        : voice.phase === "starting"
+                          ? "取消语音输入"
+                          : voice.phase === "listening"
+                            ? "结束说话"
+                            : "正在转换…"}
+                    </button>
+                    <small id="voice-hint">
+                      捎句话不保存录音，但浏览器可能将语音发送给识别服务。私密内容建议手打。
+                    </small>
+                    <div role="status" className="voice-status">
+                      {value.length >= draftLimit - 1 && !listening
+                        ? "文字快满了，可先保存后再继续。"
+                        : voice.message}
+                    </div>
+                  </>
+                ) : (
+                  <small>此浏览器不支持网页听写。{keyboardHint}</small>
+                )}
+              </div>
               <div className="line">
-                <button className="primary" disabled={!value.trim()}>
+                <button
+                  className="primary"
+                  disabled={listening || !value.trim()}
+                >
                   记下来
                 </button>
                 {!demo && (
                   <button
                     type="button"
-                    disabled={!dirty}
+                    disabled={listening || !dirty}
                     onClick={() =>
                       save({ ...book, drafts: draft }, () =>
                         say("草稿已加密保存"),

@@ -14,6 +14,7 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.CHROME || undefined,
   });
+  await testDictation(browser);
   for (const width of [320, 390, 1280]) {
     const p = await browser.newPage({ viewport: { width, height: 800 } }),
       errors = [];
@@ -173,4 +174,116 @@ try {
 } finally {
   await browser?.close();
   server.httpServer.close();
+}
+
+async function testDictation(browser) {
+  const p = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  p.setDefaultTimeout(10000);
+  const button = (name) => p.getByRole("button", { name, exact: true });
+  const input = p.getByRole("textbox", { name: "记录", exact: true });
+  await p.addInitScript(() => {
+    window.SpeechRecognition = undefined;
+    window.webkitSpeechRecognition = class {
+      start() {
+        window.recognition = this;
+        this.onstart();
+      }
+      stop() {
+        this.stopped = true;
+      }
+      abort() {
+        this.aborted = true;
+      }
+    };
+  });
+  await p.goto(url);
+  await button("先试用，不保存").click();
+  await input.fill("原来的文字");
+  const start = () => button("点击说话").click();
+  const report = (text, isFinal) =>
+    p.evaluate(
+      ([transcript, isFinal]) => {
+        window.recognition.onresult({
+          resultIndex: 0,
+          results: [{ isFinal, 0: { transcript } }],
+        });
+      },
+      [text, isFinal],
+    );
+  await start();
+  assert.equal(await p.evaluate(() => window.recognition.lang), "zh-CN");
+  assert.ok(await button("记下来").isDisabled());
+  await report("临时结果", false);
+  assert.equal(await input.inputValue(), "原来的文字");
+  await input.fill("修改过的文字");
+  await button("结束说话").click();
+  assert.ok(await p.evaluate(() => window.recognition.stopped));
+  await report("我想起了院子里的桂花树。", true);
+  await p.evaluate(() => window.recognition.onend());
+  await p.getByText(/已填入文字/).waitFor();
+  assert.equal(
+    await input.inputValue(),
+    "修改过的文字\n我想起了院子里的桂花树。",
+  );
+  assert.equal(await p.locator("section").count(), 0);
+  assert.equal(await p.evaluate((k) => localStorage.getItem(k), key), null);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+
+  await start();
+  await p.evaluate(() => window.recognition.onerror({ error: "not-allowed" }));
+  await p.getByText(/检查浏览器权限.*键盘上的麦克风/).waitFor();
+  assert.match(await input.inputValue(), /桂花树/);
+
+  await start();
+  await p.evaluate(() => {
+    window.lateEnd = window.recognition.onend;
+  });
+  await report("不可写入其他称呼", true);
+  await button("爸爸").click();
+  assert.ok(await p.evaluate(() => window.recognition.aborted));
+  await p.evaluate(() => window.lateEnd());
+  assert.equal(await input.inputValue(), "");
+  await button("妈妈").click();
+  assert.match(await input.inputValue(), /桂花树/);
+  assert.doesNotMatch(await input.inputValue(), /不可写入/);
+
+  await start();
+  await p.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    delete document.hidden;
+  });
+  assert.ok(await p.evaluate(() => window.recognition.aborted));
+  assert.match(await input.inputValue(), /桂花树/);
+
+  await start();
+  await button("退出试用").click();
+  assert.ok(await p.evaluate(() => window.recognition.aborted));
+  await p.close();
+
+  const fallback = await browser.newPage();
+  await fallback.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = undefined;
+  });
+  await fallback.goto(url);
+  await fallback.getByRole("button", { name: "先试用，不保存" }).click();
+  await fallback.getByText(/此浏览器不支持网页听写.*键盘上的麦克风/).waitFor();
+  assert.equal(
+    await fallback.getByRole("button", { name: "点击说话" }).count(),
+    0,
+  );
+  await fallback
+    .getByRole("textbox", { name: "记录", exact: true })
+    .fill("仍然可以打字");
+  await fallback.getByRole("button", { name: "记下来" }).click();
+  await fallback.getByText("仍然可以打字", { exact: true }).waitFor();
+  await fallback.close();
+  console.log(
+    "Dictation (mock browser recognition and unsupported fallback) PASS",
+  );
 }
