@@ -1,0 +1,199 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fbf8f0;
+  color: #293e36;
+  font:
+    16px/1.65 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 640px;
+  margin: auto;
+  padding: 24px clamp(14px, 4vw, 30px) 48px;
+  overflow-wrap: anywhere;
+}
+header,
+.people,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #dddbc9;
+  padding-bottom: 16px;
+}
+strong,
+blockquote {
+  font:
+    bold 30px/1.5 "Songti SC",
+    serif;
+}
+strong {
+  letter-spacing: 0.12em;
+}
+header small,
+form small {
+  display: block;
+}
+footer,
+small,
+article p {
+  font-size: 14px;
+  color: #655648;
+}
+button,
+textarea,
+input,
+summary {
+  font: inherit;
+  color: inherit;
+  background: #fffefa;
+  border: 1px solid #c9c9bb;
+  border-radius: 13px;
+  padding: 9px 12px;
+  min-height: 46px;
+  max-width: 100%;
+  min-width: 0;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: #285747;
+}
+button[aria-pressed="true"],
+.primary {
+  background: #285747;
+  color: white;
+  border-color: #285747;
+}
+.primary {
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+nav button {
+  font-size: 15px;
+  padding: 6px;
+}
+nav button:last-child {
+  grid-column: 1/-1;
+}
+article,
+section,
+form {
+  border-radius: 20px;
+  padding: clamp(14px, 4vw, 22px);
+  margin: 16px 0;
+}
+article {
+  background: #f7e7cf;
+  border-top: 3px solid #ba5036;
+}
+blockquote {
+  font-size: clamp(21px, 4vw, 27px);
+  margin: 14px 0;
+}
+article button {
+  background: transparent;
+  border-color: #987653;
+}
+h2 {
+  font-size: 18px;
+  margin: 22px 0 8px;
+}
+form h2 {
+  margin: 0 0 6px;
+}
+label {
+  display: block;
+  font-weight: 550;
+  margin: 12px 0;
+}
+textarea,
+input {
+  display: block;
+  font-weight: 400;
+  width: 100%;
+  margin-top: 6px;
+}
+textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+form {
+  background: #fffefa;
+  border: 1px solid #dddbc9;
+}
+form > button {
+  width: 100%;
+}
+form .line .primary {
+  flex: 1;
+}
+fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.people {
+  margin-top: 12px;
+}
+.people button {
+  border-radius: 40px;
+  padding: 8px 18px;
+}
+section {
+  background: #e9efe7;
+  border-left: 3px solid #71957e;
+}
+section button {
+  margin: 4px 6px 0 0;
+}
+p {
+  white-space: pre-wrap;
+}
+footer {
+  margin: 24px 0;
+}
+details {
+  margin-top: 22px;
+}
+summary {
+  font-weight: 600;
+  background: transparent;
+}
+details p {
+  color: #655648;
+  font-size: 15px;
+}
+[role="status"]:not(:empty) {
+  background: #fff0d8;
+  padding: 10px;
+  border-radius: 10px;
+  color: #73301d;
+  position: sticky;
+  top: 4px;
+  z-index: 1;
+}
+:focus-visible {
+  outline: 3px solid #a84e20;
+  outline-offset: 2px;
+}

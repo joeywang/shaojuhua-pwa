@@ -1,0 +1,22 @@
+{
+  "name": "shaojuhua",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --jsx react-jsx src.tsx && vite build --base=./ && node offline.mjs",
+    "test": "node vault.test.mjs && node test.mjs",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^7",
+    "typescript": "^5",
+    "playwright-core": "^1.56"
+  },
+  "license": "MIT"
+}
