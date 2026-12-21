@@ -15,8 +15,11 @@
 - 浏览器清除站点数据、收回存储或更换设备可能导致记录丢失。只开一个标签页。切到后台、离开页面或闲置两分钟会锁定加密本。按 Esc 也可锁定。先点「保存草稿」，未保存文字可能丢失。系统文件选择器或验证窗口也可能触发锁定。
 - 设备解锁依赖 WebAuthn PRF，系统可能使用指纹、人脸或 PIN，通行密钥可能同步。关闭绑定不会删除系统通行密钥。避免在共用设备开启，保留口令备用。此功能还需手机实测。
 - 使用 HTTPS 打开，首次联网缓存完成后可以离线重开。可从支持的浏览器添加到主屏幕。更新后关闭旧窗口再打开。
+- 记录框下的「点击说话」可听写普通话。说完点「结束说话」，检查文字后再点「记下来」；识别结果不会自动保存。网页不支持听写、权限受限或识别失败时，也可试试手机键盘上的麦克风。捎句话不保存录音，但浏览器可能联网发送语音给其识别服务；私密内容建议手打。
 
 ## Privacy and development
+
+Optional dictation uses the browser's Speech Recognition API. The app does not store audio, but the browser may transmit it to its recognition provider and dictation may require a network connection. Use manual typing for sensitive material.
 
 [Try the demo](https://joeywang.github.io/shaojuhua-pwa/) with fictional data. A local-first Mandarin conversation notebook, not a messaging service. No accounts, analytics or cloud sync. Hosting providers can see asset requests. Saved notebooks and independent backup files use Web Crypto AES-256-GCM with fresh IVs and PBKDF2-SHA256 (600,000 iterations). Optional device verification wraps the notebook key using a passkey PRF. This does not protect against malicious same-origin scripts, a compromised browser or OS screenshots. No independent security audit. Markdown exports are unencrypted.
 
